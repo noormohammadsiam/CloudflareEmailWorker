@@ -13,7 +13,7 @@ export default {
     // ২. প্রয়োজনীয় ডাটা সংগ্রহ
     const subject = message.headers.get("subject") || "No Subject";
     const originalMsgId = message.headers.get("Message-ID");
-    const noreplyAddress = "no-reply@example.com";
+    const noreplyAddress = "no-reply@example.com"; // Using for custom reply email address
     
     // একটি ইউনিক Message-ID তৈরি করা (এটি অত্যন্ত গুরুত্বপূর্ণ)
     const newMsgId = `<${crypto.randomUUID()}@example.com>`;
@@ -22,7 +22,7 @@ export default {
     // নিশ্চিত করুন যে Headers এবং Body-র মাঝে ঠিক একটি খালি লাইন আছে
     const emailContent = [
       `Date: ${new Date().toUTCString()}`,
-      `From: N M SiAM Labs <${noreplyAddress}>`,
+      `From: N M SiAM Labs <${noreplyAddress}>`, // Using ${message.to} for replying with sender id
       `To: ${message.from}`,
       `Subject: Re: ${subject}`,
       `Message-ID: ${newMsgId}`,
@@ -42,14 +42,14 @@ export default {
     // ৪. রিপ্লাই পাঠানো
     try {
       const replyMessage = new EmailMessage(
-        noreplyAddress,
+        noreplyAddress, // Using ${message.to} for replying with sender id
         message.from,
         emailContent
       );
       await message.reply(replyMessage);
       console.log("Reply sent successfully to: " + message.from);
     } catch (e) {
-      console.error("ফেইল হয়েছে: " + e.message);
+      console.error("Failed to reply " + e.message);
     }
   }
 };
